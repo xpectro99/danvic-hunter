@@ -57,7 +57,7 @@ export const MAPS = {
     goalsM: [{ k: 'sp', sp: 'conejo', n: 4 }, { k: 'vuelo', n: 3 }, { k: 'pts', n: 3000 }]
   },
   galvez: {
-    name: 'Gálvez', sub: 'Cereal y olivos al atardecer', seed: 2207, info: 'Rastrojos, olivares y el castillo',
+    name: 'Pulgar', sub: 'Cereal y olivos al atardecer', seed: 2207, info: 'Rastrojos, olivares y el castillo',
     sky: [0x5a83b8, 0xffb168], sun: [.75, .28, -.4], sunC: 0xffbf78, sunI: 2.9, hemi: [0xd6cbe0, 0x8a6a3a, 1.25], fog: [0xf0bd85, 90, 430],
     grd: [0xb8953f, 0x93803c, 0x9a6b40, 0x9b8a6d], grass: 0xe6c66a, grassD: 1, clouds: .4, part: ['dust', 0xffe2a8, 70],
     trees: [['encina', 60], ['romero', 160], ['roca', 45], ['jara', 60]], tree: 1,
