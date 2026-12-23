@@ -106,7 +106,7 @@ export const LENTA = { head: .05, heart: .3, lung: .35, neck: .65, body: .75, le
 export const FLOJO = .22; // por debajo de esta potencia, ni la cabeza es mortal
 export const FUEGO = 500; // puntos que cuesta dar a alguien del equipo
 export const VITAL = { head: 1, heart: 1, lung: 1 };
-export const CERCA = 10; // metros: hasta aqui cobra el perro; mas lejos va el cazador que la abatio
+export const CERCA = 20; // metros: hasta aqui la cobra a mano el cazador que la abatio; mas lejos va su perro
 /* Trofeos. A la cabeza es seguro; con los demas tiros, solo a veces */
 export const TROFEOS = [null, { name: 'Piel', plural: 'pieles', pts: 150 }, { name: 'Cráneo', plural: 'cráneos', pts: 300 }, { name: 'Cornamenta', plural: 'cornamentas', pts: 500 }];
 export const TROF_P = { heart: .45, lung: .3, neck: .15, body: .05, leg: 0 };
