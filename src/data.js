@@ -29,19 +29,19 @@ export const SPECIES = {
   buitre: { name: 'Buitre leonado', plural: 'buitres', hp: 40, walk: 8, run: 10, scale: 1.4, pts: -600, kg: [7, 10], herd: [1, 1], female: 'Buitre leonado', r: .2, small: true, fly: 45, sky: [34, 56, 26, 46], protected: true },
   aguila: { name: 'Águila imperial', plural: 'águilas', hp: 30, walk: 10, run: 13, scale: 1.1, pts: -800, kg: [3, 4], herd: [1, 1], female: 'Águila imperial', r: .2, small: true, fly: 35, sky: [25, 42, 22, 38], protected: true }
 };
-/* bono: por cuanto multiplica los puntos, mas cuanto mas dificil es el arma. lej: metros desde los que el tiro es legendario con ella */
+/* bono: por cuanto multiplica los puntos, mas cuanto mas dificil es el arma. lej: metros desde los que un tiro a la cabeza es legendario (solo armas sin mira telescopica) */
 export const WEAPONS = [
-  { id: 'cerrojo', name: 'Cerrojo .30-06', type: 'Rifle con visor', bono: 1, lej: 160, dmg: 95, rof: 1.05, mag: 5, reload: 2.2, fov: 17, scope: true, spread: .012, noise: 1, kick: .035, lvl: 1, desc: 'El clásico. Preciso y contundente.' },
-  { id: 'mauser', name: 'Cerrojo clásico 7x57', type: 'Rifle con mira de hierro', bono: 1.4, lej: 120, dmg: 88, rof: .85, mag: 5, reload: 2, fov: 32, spread: .012, noise: 1, kick: .032, lvl: 1, desc: 'Cerrojo sin visor: alza, punto de mira y puntería limpia.', drop: 150 },
-  { id: 'escopeta', name: 'Escopeta cal. 12', type: 'Bala Brenneke, punto de mira', bono: 1.6, lej: 60, dmg: 130, rof: .55, mag: 2, reload: 1.5, fov: 48, spread: .018, noise: 1, kick: .05, lvl: 1, desc: 'Demoledora hasta 35 m. De lejos la bala pierde casi toda la fuerza.' , drop: 35, fall: 35, min: .1 },
-  { id: 'arco', name: 'Arco de poleas', type: 'Arco con pines', bono: 2.5, lej: 45, dmg: 92, rof: .95, mag: 1, reload: .7, fov: 34, spread: .004, noise: .08, kick: .008, vel: 95, zero: 20, lvl: 1, desc: 'Silencioso. Mantén pulsado disparar para tensar y suelta en lo alto de la barra. Pines a 20, 40 y 60 m.' , drop: 60, auto: true },
-  { id: 'semi', name: 'Semiautomático .308', type: 'Rifle con punto rojo', bono: 1.1, lej: 130, dmg: 74, rof: .28, mag: 8, reload: 2.1, fov: 34, holo: true, spread: .016, noise: 1, kick: .024, lvl: 2, desc: 'Punto rojo y disparo rápido para la montería.' },
-  { id: 'palanca', name: 'Palanca .45-70', type: 'Rifle con mira de hierro', bono: 1.5, lej: 100, dmg: 112, rof: .62, mag: 6, reload: 2.4, fov: 40, spread: .014, noise: 1, kick: .04, lvl: 3, desc: 'Sabor clásico con pegada de monte cerrado.' , drop: 110 },
-  { id: 'ballesta', name: 'Ballesta', type: 'Ballesta con visor', bono: 2.2, lej: 65, dmg: 118, rof: 1, mag: 1, reload: 1.25, fov: 24, scope: true, spread: .006, noise: .12, kick: .012, vel: 130, zero: 30, lvl: 4, desc: 'Silenciosa y con visor.', drop: 90, auto: true },
-  { id: 'express', name: 'Express 9,3x74R', type: 'Rifle doble, mira de hierro', bono: 1.3, lej: 110, dmg: 150, rof: .25, mag: 2, reload: 1.6, fov: 42, spread: .015, noise: 1.1, kick: .06, lvl: 5, desc: 'Dos cañones, dos disparos, cero dudas.' },
-  { id: 'magnum', name: 'Magnum .300 WM', type: 'Largo alcance con visor', bono: 1, lej: 200, dmg: 170, rof: 1.25, mag: 4, reload: 2.5, fov: 9, scope: true, spread: .015, noise: 1.2, kick: .055, lvl: 6, desc: 'Para el rececho largo en la sierra.' },
-  { id: 'superpuesta', name: 'Superpuesta cal. 12', type: 'Perdigones, para caza menor', bono: 1.2, lej: 45, dmg: 62, rof: .28, mag: 2, reload: 1.3, fov: 50, spread: .012, noise: .8, kick: .03, lvl: 1, pel: .034, small: true, drop: 28, fall: 40, min: .08, desc: 'Dos tiros de perdigón que abren abanico: perfecta al vuelo hasta 55 m. En caza mayor apenas hace daño.' },
-  { id: 'carabina', name: 'Carabina .22', type: 'Rifle ligero con visor', bono: 1.3, lej: 90, dmg: 30, rof: .5, mag: 10, reload: 1.9, fov: 18, scope: true, spread: .006, noise: .3, kick: .008, lvl: 1, small: true, drop: 90, desc: 'Precisa y poco ruidosa: conejos y liebres sin espantar al resto.' }
+  { id: 'cerrojo', name: 'Cerrojo .30-06', type: 'Rifle con visor', bono: 1, dmg: 95, rof: 1.05, mag: 5, reload: 2.2, fov: 17, scope: true, spread: .012, noise: 1, kick: .035, lvl: 1, desc: 'El clásico. Preciso y contundente.' },
+  { id: 'mauser', name: 'Cerrojo clásico 7x57', type: 'Rifle con mira de hierro', bono: 1.4, lej: 150, dmg: 88, rof: .85, mag: 5, reload: 2, fov: 32, spread: .012, noise: 1, kick: .032, lvl: 1, desc: 'Cerrojo sin visor: alza, punto de mira y puntería limpia.', drop: 150 },
+  { id: 'escopeta', name: 'Escopeta cal. 12', type: 'Bala Brenneke, punto de mira', bono: 1.6, lej: 85, dmg: 130, rof: .55, mag: 2, reload: 1.5, fov: 48, spread: .018, noise: 1, kick: .05, lvl: 1, desc: 'Demoledora hasta 35 m. De lejos la bala pierde casi toda la fuerza.' , drop: 35, fall: 35, min: .1 },
+  { id: 'arco', name: 'Arco de poleas', type: 'Arco con pines', bono: 2.5, lej: 80, dmg: 92, rof: .95, mag: 1, reload: .7, fov: 34, spread: .004, noise: .08, kick: .008, vel: 95, zero: 20, lvl: 1, desc: 'Silencioso. Mantén pulsado disparar para tensar y suelta en lo alto de la barra. Pines a 20, 40 y 60 m.' , drop: 60, auto: true },
+  { id: 'semi', name: 'Semiautomático .308', type: 'Rifle con punto rojo', bono: 1.1, lej: 150, dmg: 74, rof: .28, mag: 8, reload: 2.1, fov: 34, holo: true, spread: .016, noise: 1, kick: .024, lvl: 2, desc: 'Punto rojo y disparo rápido para la montería.' },
+  { id: 'palanca', name: 'Palanca .45-70', type: 'Rifle con mira de hierro', bono: 1.5, lej: 130, dmg: 112, rof: .62, mag: 6, reload: 2.4, fov: 40, spread: .014, noise: 1, kick: .04, lvl: 3, desc: 'Sabor clásico con pegada de monte cerrado.' , drop: 110 },
+  { id: 'ballesta', name: 'Ballesta', type: 'Ballesta con visor', bono: 2.2, dmg: 118, rof: 1, mag: 1, reload: 1.25, fov: 24, scope: true, spread: .006, noise: .12, kick: .012, vel: 130, zero: 30, lvl: 4, desc: 'Silenciosa y con visor.', drop: 90, auto: true },
+  { id: 'express', name: 'Express 9,3x74R', type: 'Rifle doble, mira de hierro', bono: 1.3, lej: 140, dmg: 150, rof: .25, mag: 2, reload: 1.6, fov: 42, spread: .015, noise: 1.1, kick: .06, lvl: 5, desc: 'Dos cañones, dos disparos, cero dudas.' },
+  { id: 'magnum', name: 'Magnum .300 WM', type: 'Largo alcance con visor', bono: 1, dmg: 170, rof: 1.25, mag: 4, reload: 2.5, fov: 9, scope: true, spread: .015, noise: 1.2, kick: .055, lvl: 6, desc: 'Para el rececho largo en la sierra.' },
+  { id: 'superpuesta', name: 'Superpuesta cal. 12', type: 'Perdigones, para caza menor', bono: 1.2, lej: 70, dmg: 62, rof: .28, mag: 2, reload: 1.3, fov: 50, spread: .012, noise: .8, kick: .03, lvl: 1, pel: .034, small: true, drop: 28, fall: 40, min: .08, desc: 'Dos tiros de perdigón que abren abanico: perfecta al vuelo hasta 55 m. En caza mayor apenas hace daño.' },
+  { id: 'carabina', name: 'Carabina .22', type: 'Rifle ligero con visor', bono: 1.3, dmg: 30, rof: .5, mag: 10, reload: 1.9, fov: 18, scope: true, spread: .006, noise: .3, kick: .008, lvl: 1, small: true, drop: 90, desc: 'Precisa y poco ruidosa: conejos y liebres sin espantar al resto.' }
 ];
 export const WIDX = Object.fromEntries(WEAPONS.map((w, i) => [w.id, i]));
 
@@ -110,7 +110,7 @@ export const VITAL = { head: 1, heart: 1, lung: 1 };
 export const CERCA = 20; // metros: hasta aqui la cobra a mano el cazador que la abatio; mas lejos va su perro
 /* Trofeos. A la cabeza es seguro; con los demas tiros, solo a veces */
 export const TROFEOS = [null, { name: 'Piel', plural: 'pieles', pts: 150 }, { name: 'Cráneo', plural: 'cráneos', pts: 300 }, { name: 'Cornamenta', plural: 'cornamentas', pts: 500 }, { name: 'Cabeza de oro', plural: 'cabezas de oro', pts: 1500 }];
-export const LEGEND = 2; // un tiro legendario multiplica ademas los puntos y da la cabeza de oro
+export const LEGEND = 2; // un tiro legendario (cabeza, muy lejos y sin visor) multiplica ademas los puntos y da la cabeza de oro
 export const veces = n => '×' + String(n).replace('.', ',');
 export const TROF_P = { heart: .45, lung: .3, neck: .15, body: .05, leg: 0 };
 export const CUERNOS = ['ciervo', 'corzo', 'gamo', 'muflon', 'cabra'];
