@@ -12,7 +12,7 @@ const cv = document.getElementById('gl'); let r;
 try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: S.q > 0, powerPreference: 'high-performance' }); } catch { document.getElementById('nogl').hidden = false; }
 if (r) {
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.type = THREE.PCFShadowMap; const g = new Game(r); let dyn = 1;
-  const gira = () => I.dev === 'touch' && g.state !== 'menu' && innerHeight > innerWidth;
+  const movil = matchMedia('(pointer: coarse)'), gira = () => (movil.matches || I.dev === 'touch') && innerHeight > innerWidth; // en el movil, siempre horizontal: menu y partida, tambien con mando
   const size = window.dvResize = () => { mide(gira()); const w = V.w, h = V.h; r.setPixelRatio(Math.min(devicePixelRatio || 1, QUALITY[S.q].pr) * dyn); r.setSize(w, h, false); g.cam.aspect = w / h; g.cam.updateProjectionMatrix(); if (g.w) g.w.pmat.uniforms.px.value = h * r.getPixelRatio() * .9; };
   addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 300));
   initInput(S, cv); Net.cb = { link: () => { if (g.state !== 'menu') g.linked(); }, unlink: () => { if (g.state !== 'menu') g.unlinked(); }, msg: o => g.msg(o), lost: () => { UI.toMenu(); UI.toast('Otro jugador tenía ya ese personaje'); } }; Net.status = () => ({ map: g.map, mode: g.mode, caza: g.caza }); UI.init(g); size();

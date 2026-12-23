@@ -22,7 +22,7 @@ svg{fill:currentColor;display:block}
 .plate span:first-child{color:#0d0f0c;clip-path:polygon(0 0,100% 0,100% 100%)}
 .plate span:last-child{color:#f7f4ea;clip-path:polygon(0 0,100% 100%,0 100%)}
 #lvl{margin-top:9px;font-weight:700;text-shadow:0 1px 4px #000}
-.cast{position:absolute;left:calc(12px + var(--sl));width:calc(52% - 24px);bottom:calc(12px + var(--sb));display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px;align-items:end}
+.cast{position:absolute;left:calc(12px + var(--sl));width:calc(52% - 24px - var(--sl));bottom:calc(12px + var(--sb));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:8px;align-items:end}
 .cast>*{padding:8px 10px;text-align:center;min-height:62px;background:var(--pan);border:2px solid var(--line);border-radius:4px}
 .cast b{display:block;font:400 19px/1.1 "Alfa Slab One",serif}
 .cast span{font-size:14px;color:var(--dim);line-height:1.1;display:block;margin-top:2px}
@@ -146,7 +146,9 @@ body:not(.notouch) #wpn{display:none}body:not(.notouch) #says{bottom:calc(60px +
 .sf{position:absolute;left:0;right:0;bottom:calc(8px + var(--sb));display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}.sf>button{pointer-events:auto;min-width:48px;min-height:52px;font-size:28px;line-height:1}#salaI{background:var(--pan);border-radius:4px;padding:6px 16px;text-align:center;max-width:calc(70*var(--vw,1vw))}#salaI b{display:block;font:400 19px/1.2 "Alfa Slab One",serif}#salaI span{display:block;color:var(--dim)}
 #cross.mate:after{content:"¡Compañero!"!important;color:#ff9478}
 #draw{left:50%;top:calc(50% - 78px);width:190px;height:16px;margin-left:-95px;display:none;border:2px solid var(--cream);border-radius:3px;background:linear-gradient(90deg,transparent 88%,rgba(125,255,90,.55) 88%),rgba(17,23,15,.75)}#draw.show{display:block}#draw i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(var(--v,0));background:var(--org)}#draw.top{border-color:#7dff5a}#draw.top i{background:#7dff5a}
-/* Partida en horizontal aunque el movil este en vertical */
+/* Todo en horizontal aunque el movil este en vertical */
 html.gira{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
 html.gira body{position:fixed;left:0;top:0;width:calc(100*var(--vw));height:calc(100*var(--vh));transform-origin:0 0;transform:translateX(calc(100*var(--vh))) rotate(90deg)}
 .corto #dock{transform:translateX(-50%) scale(.82);transform-origin:0 100%;margin-left:-14px}
+html.gira .scroll,html.gira #maps,html.gira .sheet,html.gira .sheet *{touch-action:pan-x pan-y}
+.corto .cast .mig span{display:none}.corto .cast .mig{min-height:0}.corto .cast .mig b{font-size:14px}
