@@ -1,0 +1,16 @@
+{
+  "name": "danvic-hunter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DanVic Hunter: caza mayor arcade en 3D para movil, cooperativo online",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=game.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=game.js --servedir=. --serve=8123",
+    "start": "node servidor.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  }
+}

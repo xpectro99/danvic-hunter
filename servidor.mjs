@@ -1,0 +1,5 @@
+// Servidor local para probar en el PC y en los moviles de la misma wifi:  npm start
+import http from 'http'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { fileURLToPath } from 'url';
+const R = path.dirname(fileURLToPath(import.meta.url)), P = +process.env.PORT || 8130, T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const OK = /^\/(index\.html|game\.js|style\.css|sw\.js|manifest\.webmanifest|assets\/[\w.-]+)?$/; // solo los archivos del juego
+http.createServer((q, s) => { let u = q.url.split('?')[0]; if (!OK.test(u)) { s.writeHead(404); return s.end(); } if (u === '/') u = '/index.html'; fs.readFile(path.join(R, u), (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[u.split('.').pop()], 'cache-control': 'no-store' }); s.end(d); }); }).listen(P, () => { console.log(`\nEn este PC:   http://localhost:${P}`); for (const l of Object.values(os.networkInterfaces()).flat()) if (l.family === 'IPv4' && !l.internal) console.log(`En el movil:  http://${l.address}:${P}`); });

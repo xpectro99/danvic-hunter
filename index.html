@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>DanVic Hunter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Caza mayor y menor arcade en 3D por los Montes de Toledo. Juega como Daniel o Victor, solo o con otro jugador online.">
+<meta name="theme-color" content="#11170f">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DanVic Hunter">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="assets/slab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="scope"><svg viewBox="-100 -100 200 200"><g stroke="#0b0d0a" fill="none"><path stroke-width="2.6" d="M-100 0h62M38 0h62M0 100V38"/><path stroke-width=".5" d="M-38 0h34M4 0h34M0 38V4M0-4v-60M-1.6 12h3.2M-2.4 20h4.8M-1.6 28h3.2M-20-2v4M20-2v4"/></g><circle class="d" r="1"/></svg></div>
+
+<div id="hud">
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="hitm"></div><div id="draw"><i></i></div><div id="marks"></div>
+  <div id="tl"><div id="scores"></div><div id="combo"></div><div id="feed"></div></div>
+  <div id="tc"><div id="time">4:00</div><ul id="goals"></ul></div>
+  <div id="tr"><div class="rad"><canvas id="radar" width="128" height="128"></canvas><div id="wind" title="Viento"><svg viewBox="0 0 20 128"><path d="M10 1l6 11-6-3-6 3z" fill="#bfe0ff"/></svg></div></div></div>
+  <div id="net"></div><div id="banner"></div><div id="hint"></div><div id="zone"></div><div id="card"></div><div id="says"></div>
+  <div id="wpn"><div id="ammo"></div><div id="wname"></div><div id="wbar"></div></div>
+  <div id="touch">
+    <div id="joy"><i>Correr</i><b></b></div>
+    <button tabindex="-1" class="tb fire" id="bFire" data-b="fire"><svg viewBox="0 0 24 24"><path d="M12 2c2.2 2.2 3 5 3 8v7H9v-7c0-3 .8-5.800 3-8zM8.500 18.500h7V22h-7z"/></svg><span>Disparar</span></button>
+    <button tabindex="-1" class="tb aim" id="bAim" data-b="aim"><svg viewBox="0 0 24 24"><path d="M11 1h2v4.100A7 7 0 0 1 18.900 11H23v2h-4.100A7 7 0 0 1 13 18.900V23h-2v-4.100A7 7 0 0 1 5.100 13H1v-2h4.100A7 7 0 0 1 11 5.100zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z"/></svg><span id="aimT">Apuntar</span></button>
+    <button tabindex="-1" class="tb cro" id="bCr" data-b="crouch"><svg viewBox="0 0 24 24"><path d="M13 3.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM6 9.500l6-.5 3 4h4v2h-5l-2-2.300-1.500 2.800 3.500 2V22h-2v-3l-5-2.500L5 22H2.500l3-7.500L8 11.300 5 11.600z"/></svg><span id="crT">Agachar</span></button>
+    <button tabindex="-1" class="tb act" id="act" data-b="act"><svg viewBox="0 0 24 24"><path d="M12 2l7 7.500h-4.300V16H9.300V9.500H5zM4 19h16v2.600H4z"/></svg><span id="actT">Saltar</span></button>
+    <button tabindex="-1" class="tb lt l1 sen" id="bSense" data-b="sense"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 10.500 7C21 15 17 19 12 19S3 15 1.500 12C3 9 7 5 12 5zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"/></svg><span>Rastrear</span></button>
+    <button tabindex="-1" class="tb lt l2 cal" id="bCall" data-b="call"><svg viewBox="0 0 24 24"><path d="M3 10l9-5v14l-9-5zM14 8.500c2 1.500 2 5.500 0 7l1.200 1.600c3.200-2.400 3.200-7.800 0-10.200zM17 5.500c4 3 4 10 0 13l1.200 1.600c5-3.900 5-12.300 0-16.200z"/></svg><span>Reclamo</span></button>
+    <button tabindex="-1" class="tb lt l1 bre" data-b="breath"><svg viewBox="0 0 24 24"><path d="M2 7h11a2.500 2.500 0 1 0-2.500-2.500h2A.5.5 0 1 1 13 5H2zM2 11h16a3.500 3.500 0 1 0-3.500-3.500h2A1.500 1.500 0 1 1 18 9H2zM2 15h11a3 3 0 1 1-3 3h2a1 1 0 1 0 1-1H2z"/></svg><span>Respirar</span></button>
+    <button tabindex="-1" class="tb lt l2 zoo" id="bZoom" data-b="zoom"><b id="zoomT">x1</b><span>Zoom</span></button>
+    <div id="dock">
+    <button tabindex="-1" class="tb pill arm" id="bArms" data-b="arms"><svg viewBox="0 0 24 24"><path d="M1 9h16l1-1.500h5v2h-5V12h-6l-1 2H8l-1.500 5H2l1.500-6H1z"/></svg><span id="wname2"></span></button>
+    <button tabindex="-1" class="tb pill rel" id="bRel" data-b="reload"><b id="ammo2"></b><span id="relT">Recargar</span></button>
+    </div>
+    <button tabindex="-1" class="tb sq pin" data-b="ping"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Marcar</span></button>
+    <button tabindex="-1" class="tb sq cha" data-b="chat"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H10l-5 5v-5H3z"/></svg><span>Frases</span></button>
+    <p id="tut"></p>
+  </div>
+  <button id="bPause" tabindex="-1" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <div id="chat"></div><div id="arms"></div>
+</div>
+
+<section class="screen show" id="menu">
+  <header><h1 class="plate" aria-label="DanVic Hunter"><span aria-hidden="true">DanVic<br>Hunter</span><span aria-hidden="true">DanVic<br>Hunter</span></h1><p id="lvl"></p></header>
+  <div class="cast"><button class="who" data-c="daniel"><b>Daniel</b><span></span></button><div class="mig"><b>Miguel</b><span>con el Abuelo Miguel, David, Zas, Pancho y Toby</span></div><button class="who" data-c="victor"><b>Victor</b><span></span></button></div>
+  <div class="panel">
+    <div class="scroll">
+      <div class="seg big" id="sNet"></div>
+      <div id="online" hidden><div class="roomrow"><label for="room">Sala</label><input id="room" maxlength="12" autocomplete="off" spellcheck="false"><button id="share">Invitar</button></div></div><p id="ninfo" role="status"></p>
+      <div id="maps"></div><p id="minfo"></p>
+      <div class="seg big" id="sCaza" role="group" aria-label="Tipo de caza"></div>
+      <div class="seg big two" id="sMode"></div>
+      <div class="opts"><div><h3>Controles táctiles</h3><div class="seg tseg" id="sTouch"></div></div><div><h3>Calidad gráfica</h3><div class="seg qseg" id="sQ"></div></div></div>
+      <nav><button id="bArm">Arsenal</button><button id="bTro">Trofeos</button><button id="bSet">Ajustes</button><button id="bCtl">Controles</button></nav>
+    </div>
+    <button id="go" class="cta" data-main>¡A cazar!</button>
+  </div>
+</section>
+
+<section class="screen sub" id="arsenal"><div class="sheet"><div class="hd"><button data-back data-main>Volver</button><h2>Arsenal</h2><p id="wlv"></p></div><div id="wl"></div></div></section>
+<section class="screen" id="sala"><div id="salaV"></div><div class="sh"><button data-back data-main>Volver</button><h2>Sala de trofeos</h2><div class="seg" id="salaT" role="group" aria-label="Cazador"></div><p id="salaR"></p><button id="salaL">Registro</button></div><div class="sf"><button id="salaP" aria-label="Trofeo anterior">‹</button><div id="salaI" role="status"></div><button id="salaN" aria-label="Trofeo siguiente">›</button></div></section>
+<section class="screen sub" id="trofeos"><div class="sheet"><div class="hd"><button data-back data-main>Volver</button><h2>Sala de trofeos</h2></div><div id="trl"></div></div></section>
+<section class="screen sub" id="ajustes"><div class="sheet nar"><div class="hd"><button data-back data-main>Volver</button><h2>Ajustes</h2></div><div class="set">
+  <div><h3>Controles táctiles</h3><div class="seg tseg" id="sTouch2"></div></div><div><h3>Calidad gráfica</h3><div class="seg qseg" id="sQ2"></div></div>
+  <div><h3>Ayuda al apuntar</h3><div class="seg" id="sAssist"></div></div><div><h3>Disparo automático al centrar un punto vital</h3><div class="seg" id="sAuto"></div></div>
+  <div><h3>Sensibilidad</h3><input type="range" id="sSens" min=".4" max="2.2" step=".1" aria-label="Sensibilidad"></div><div><h3>Tamaño de los botones</h3><input type="range" id="sBtn" min=".8" max="1.35" step=".05" aria-label="Tamaño de los botones"></div>
+  <div><h3>Volumen</h3><input type="range" id="sVol" min="0" max="1" step=".05" aria-label="Volumen"></div><div><h3>Cámara de bala</h3><div class="seg" id="sCam"></div></div>
+  <div><h3>Vista</h3><div class="seg" id="sView"></div></div><div><h3>Modo zurdo</h3><div class="seg" id="sLefty"></div></div><div><h3>Invertir eje vertical</h3><div class="seg" id="sInv"></div></div><div><h3>Vibración</h3><div class="seg" id="sVib"></div></div>
+</div></div></section>
+<section class="screen sub" id="controles"><div class="sheet nar"><div class="hd"><button data-back data-main>Volver</button><h2>Controles</h2></div><div class="tw"><table><thead><tr><th>Acción</th><th>Móvil</th><th>Mando Xbox 360</th><th>PC</th></tr></thead><tbody>
+<tr><td>Moverse</td><td>Pulgar izquierdo</td><td>Stick izquierdo</td><td>WASD</td></tr><tr><td>Correr</td><td>Llevar la palanca al borde</td><td>Pulsar stick izq.</td><td>Mayús</td></tr><tr><td>Mirar</td><td>Arrastrar a la derecha</td><td>Stick derecho</td><td>Ratón</td></tr><tr><td>Disparar</td><td>Disparar</td><td>RT</td><td>Clic izq. o Intro</td></tr><tr><td>Arco</td><td>Mantener Tensar y soltar</td><td>Mantener RT y soltar</td><td>Mantener clic izq. y soltar</td></tr><tr><td>Apuntar</td><td>Apuntar</td><td>LT</td><td>Mantener clic dcho.</td></tr><tr><td>Recargar</td><td>Tocar la munición</td><td>X</td><td>R</td></tr><tr><td>Cambiar arma</td><td>Tocar el arma y elegir</td><td>Y / cruceta</td><td>Q, E, 1–9, 0 y la tecla siguiente</td></tr><tr><td>Saltar</td><td>Saltar</td><td>A</td><td>Espacio</td></tr><tr><td>Nadar</td><td>Entrar en el agua; saltar da un impulso</td><td>Igual, con A</td><td>Igual, con Espacio</td></tr><tr><td>Agacharse</td><td>Agachar</td><td>B</td><td>C</td></tr><tr><td>Reclamo</td><td>Reclamo</td><td>LB</td><td>G</td></tr><tr><td>Rastrear (instinto)</td><td>Rastrear</td><td>RB</td><td>V</td></tr><tr><td>Marcar animal</td><td>Marcar (online)</td><td>Cruceta arriba</td><td>Z</td></tr><tr><td>Subir a torreta</td><td>«Saltar» pasa a ser «Subir»</td><td>A junto a ella</td><td>F</td></tr><tr><td>Vista 1ª / 3ª persona</td><td>En Ajustes</td><td>Cruceta abajo</td><td>T</td></tr><tr><td>Frases (online)</td><td>Frases</td><td>Back</td><td>B y número</td></tr><tr><td>Aguantar respiración</td><td>Mantener Respirar, apuntando</td><td>Stick izq. apuntando</td><td>Mayús apuntando</td></tr><tr><td>Zoom del visor</td><td>Zoom, con el visor</td><td>Cruceta izq. / dcha. con el visor</td><td>Rueda apuntando</td></tr></tbody></table></div></div></section>
+<section class="screen sub" id="pause"><div class="sheet sm"><h2>Pausa</h2><p id="pnote"></p><button class="cta" data-back data-main>Seguir cazando</button><button id="pReg">Ir con mi compañero</button><button id="pSet">Ajustes</button><button id="pCtl">Controles</button><button id="pEnd">Terminar jornada</button><button id="pOut">Salir al menú</button></div></section>
+<section class="screen sub" id="results"><div class="sheet res"><div class="rl"><h2 id="rT"></h2><div id="rS"></div><ul id="rG"></ul><p id="rU"></p></div><div class="rr"><div id="rP"></div><ol id="rL"></ol></div><div class="rb"><button id="rMenu">Menú</button><button id="rAgain">Repetir mapa</button><button id="rNext" class="cta" data-main>Siguiente mapa</button></div></div></section>
+<div id="loading"><p>Preparando el monte…</p></div><div id="toasts" role="status"></div>
+<p id="nogl" hidden>Este navegador no puede mostrar gráficos 3D (WebGL). Prueba con Chrome o Safari actualizado.</p>
+<script src="game.js"></script>
+</body>
+</html>
