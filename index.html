@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DanVic Hunter">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/slab.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=ec6dab5a">
+<link rel="stylesheet" href="style.css?v=9c349ea0">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -54,6 +54,7 @@
       <div id="maps"></div><p id="minfo"></p>
       <div class="seg big" id="sCaza" role="group" aria-label="Tipo de caza"></div>
       <div class="seg big two" id="sMode"></div>
+      <div id="difs" hidden><h3>Objetivos</h3><div class="seg" id="sDif" role="group" aria-label="Dificultad de los objetivos"></div><p id="dinfo" role="status"></p></div>
       <div class="opts"><div><h3>Controles táctiles</h3><div class="seg tseg" id="sTouch"></div></div><div><h3>Calidad gráfica</h3><div class="seg qseg" id="sQ"></div></div></div>
       <nav><button id="bArm">Arsenal</button><button id="bTro">Trofeos</button><button id="bSet">Ajustes</button><button id="bCtl">Controles</button></nav>
     </div>
@@ -70,13 +71,13 @@
   <div><h3>Sensibilidad</h3><input type="range" id="sSens" min=".4" max="2.2" step=".1" aria-label="Sensibilidad"></div><div><h3>Tamaño de los botones</h3><input type="range" id="sBtn" min=".8" max="1.35" step=".05" aria-label="Tamaño de los botones"></div>
   <div><h3>Volumen</h3><input type="range" id="sVol" min="0" max="1" step=".05" aria-label="Volumen"></div><div><h3>Cámara de bala</h3><div class="seg" id="sCam"></div></div>
   <div><h3>Vista</h3><div class="seg" id="sView"></div></div><div><h3>Modo zurdo</h3><div class="seg" id="sLefty"></div></div><div><h3>Invertir eje vertical</h3><div class="seg" id="sInv"></div></div><div><h3>Vibración</h3><div class="seg" id="sVib"></div></div>
-</div></div></section>
+</div><div class="logros"><h3>Logros</h3><p>Puntos, nivel, trofeos y estrellas se guardan solo en este navegador. Al borrarlos vuelves al nivel 1 y no se pueden recuperar. Los ajustes no cambian.</p><button id="borra">Borrar todos los logros</button></div></div></section>
 <section class="screen sub" id="controles"><div class="sheet nar"><div class="hd"><button data-back data-main>Volver</button><h2>Controles</h2></div><div class="tw"><table><thead><tr><th>Acción</th><th>Móvil</th><th>Mando Xbox 360</th><th>PC</th></tr></thead><tbody>
 <tr><td>Moverse</td><td>Pulgar izquierdo</td><td>Stick izquierdo</td><td>WASD</td></tr><tr><td>Correr</td><td>Llevar la palanca al borde</td><td>Pulsar stick izq.</td><td>Mayús</td></tr><tr><td>Mirar</td><td>Arrastrar a la derecha</td><td>Stick derecho</td><td>Ratón</td></tr><tr><td>Disparar</td><td>Toque corto en Disparar, o mantener para apuntar y soltar</td><td>RT</td><td>Clic izq. o Intro</td></tr><tr><td>Arco</td><td>Mantener Tensar y soltar</td><td>Mantener RT y soltar</td><td>Mantener clic izq. y soltar</td></tr><tr><td>Apuntar</td><td>Mantener Disparar, o Apuntar para dejar la mira fija</td><td>LT</td><td>Mantener clic dcho.</td></tr><tr><td>Recargar</td><td>Tocar la munición</td><td>X</td><td>R</td></tr><tr><td>Cambiar arma</td><td>Tocar el arma y elegir</td><td>Y / cruceta</td><td>Q, E, 1–9, 0 y la tecla siguiente</td></tr><tr><td>Saltar</td><td>Saltar</td><td>A</td><td>Espacio</td></tr><tr><td>Nadar</td><td>Entrar en el agua; saltar da un impulso</td><td>Igual, con A</td><td>Igual, con Espacio</td></tr><tr><td>Agacharse</td><td>Agachar</td><td>B</td><td>C</td></tr><tr><td>Reclamo</td><td>Reclamo</td><td>LB</td><td>G</td></tr><tr><td>Rastrear (instinto)</td><td>Rastrear</td><td>RB</td><td>V</td></tr><tr><td>Marcar animal</td><td>Marcar (online)</td><td>Cruceta arriba</td><td>Z</td></tr><tr><td>Subir a torreta</td><td>«Saltar» pasa a ser «Subir»</td><td>A junto a ella</td><td>F</td></tr><tr><td>Vista 1ª / 3ª persona</td><td>En Ajustes</td><td>Cruceta abajo</td><td>T</td></tr><tr><td>Frases (online)</td><td>Frases</td><td>Back</td><td>B y número</td></tr><tr><td>Aguantar respiración</td><td>Mantener Respirar, apuntando</td><td>Stick izq. apuntando</td><td>Mayús apuntando</td></tr><tr><td>Zoom del visor</td><td>Zoom, con el visor</td><td>Cruceta izq. / dcha. con el visor</td><td>Rueda apuntando</td></tr></tbody></table></div></div></section>
 <section class="screen sub" id="pause"><div class="sheet sm"><h2>Pausa</h2><p id="pnote"></p><button class="cta" data-back data-main>Seguir cazando</button><button id="pReg">Ir con mi compañero</button><button id="pSet">Ajustes</button><button id="pCtl">Controles</button><button id="pEnd">Terminar jornada</button><button id="pOut">Salir al menú</button></div></section>
 <section class="screen sub" id="results"><div class="sheet res"><div class="rl"><h2 id="rT"></h2><div id="rS"></div><ul id="rG"></ul><p id="rU"></p></div><div class="rr"><div id="rP"></div><ol id="rL"></ol></div><div class="rb"><button id="rMenu">Menú</button><button id="rAgain">Repetir mapa</button><button id="rNext" class="cta" data-main>Siguiente mapa</button></div></div></section>
 <div id="loading"><p>Preparando el monte…</p></div><div id="toasts" role="status"></div>
 <p id="nogl" hidden>Este navegador no puede mostrar gráficos 3D (WebGL). Prueba con Chrome o Safari actualizado.</p>
-<script src="game.js?v=3eef7a57"></script>
+<script src="game.js?v=1d7692f4"></script>
 </body>
 </html>

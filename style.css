@@ -152,3 +152,6 @@ html.gira body{position:fixed;left:0;top:0;width:calc(100*var(--vw));height:calc
 .corto #dock{transform:translateX(-50%) scale(.82);transform-origin:0 100%;margin-left:-14px}
 html.gira .scroll,html.gira #maps,html.gira .sheet,html.gira .sheet *{touch-action:pan-x pan-y}
 .corto .cast .mig span{display:none}.corto .cast .mig{min-height:0}.corto .cast .mig b{font-size:14px}
+#difs[hidden]{display:none}#dinfo{font-size:15px;color:var(--dim);margin-top:5px}.wpn .bono{color:#ffd257}
+.logros{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.logros p{color:var(--dim);font-size:15px;margin:4px 0 8px}.sheet #borra{border-color:#c2412d}.sheet #borra.seguro{background:#a8321f;color:#fff}body.playing .logros{display:none}
+#card .mul{display:block}

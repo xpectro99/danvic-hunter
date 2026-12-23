@@ -1,7 +1,7 @@
 import { V, px, py } from './vista.js';
 import * as THREE from 'three';
 import { Builder, clamp, damp, mix, noise, rng } from './util.js';
-import { CHARS, SPECIES, MAPS, MEDALS, ZONES, TROFEOS } from './data.js';
+import { CHARS, SPECIES, MAPS, MEDALS, ZONES, TROFEOS, WEAPONS } from './data.js';
 import { makeAnimal, COAT, HARE, BIRD } from './models.js';
 import { Store } from './store.js';
 /* Sala de trofeos en 3D. Se pinta en el mismo lienzo del juego. Cada cazador tiene su pared, con lo guardado en su dispositivo */
@@ -55,7 +55,14 @@ function piel(t) {
     const B = new Builder(), q = rng(5), dk = k.spots !== true; B.geo(o.toNonIndexed(), {}); const col = o.toNonIndexed().attributes.color.array; for (let i = 0; i < col.length; i++) B.c[i] = col[i]; for (let i = 0; i < 70; i++) { const x = (q() - .5) * .5, y = q() * .85 - .4; B.ball(.014, .02, .006, x, y, .085, dk ? k.spots : 0xf5ecd8, { ws: 7, hs: 4 }); } return B.build();
   }))); g.scale.setScalar(clamp(SPECIES[sp].scale, .75, 1.1)); g.userData.y = 1.72; return g;
 }
-const HACE = [null, piel, craneo, cornamenta];
+/* Cabeza entera en oro, con su cuerna si la tiene. Las pequeñas se agrandan para que luzcan igual en la pared */
+const oro = new THREE.MeshPhongMaterial({ color: 0xd99a1c, specular: 0xffe9a0, shininess: 55, emissive: 0x3d2600, side: THREE.DoubleSide });
+function dorada(t) {
+  const f = !!t.f, g = new THREE.Group(), q = new THREE.Group(), k = t.sp + f, b = cache('ob' + k, () => new THREE.Box3().setFromBufferAttribute(parte(t.sp, f, ['neck', 'head']).attributes.position)), c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()), s = .78 / Math.max(z.y, z.z);
+  const m = mesh(cache('o' + k, () => parte(t.sp, f, ['neck', 'head', 'horn'])), oro); m.position.set(-c.x, -c.y, -b.min.z); q.add(m); q.scale.setScalar(s); g.add(q); const e = mesh(escudo(.27, .42)); e.position.z = -.03; g.add(e); g.userData.y = alta(t) ? 1.2 : 1.6; return g;
+}
+const alta = t => !t.f && ['ciervo', 'gamo', 'cabra'].includes(t.sp);
+const HACE = [null, piel, craneo, cornamenta, dorada];
 
 export const Sala = {
   open(ch) { this.on = true; this.ch = ch; if (!this.scene) this.build(); this.poner(ch); document.body.classList.add('sala'); },
@@ -77,11 +84,11 @@ export const Sala = {
   elige(i) { if (this.O[this.sel]) this.O[this.sel].userData.vuelve = 1; this.sel = i; this.rx = 0; this.ry = 0; this.vx = 0; if (i >= 0) { this.x = i * PASO; this.ry = .45; } this.panel(); },
   mueve(d) { const n = this.T.length; if (!n) return; this.elige(this.sel < 0 ? clamp(Math.round(this.x / PASO), 0, n - 1) : (this.sel + d + n) % n); },
   panel() {
-    const n = [3, 2, 1].map(i => [i, this.T.filter(t => t.tro === i).length]).filter(q => q[1]).map(([i, c]) => `${c} ${c === 1 ? TROFEOS[i].name.toLowerCase() : TROFEOS[i].plural}`).join(' · '); $('#salaR').textContent = n; const t = this.T[this.sel], s = t && SPECIES[t.sp]; $('#salaP').hidden = $('#salaN').hidden = !this.T.length;
-    $('#salaI').innerHTML = t ? `<b>${TROFEOS[t.tro].name} de ${(t.f ? s.female : s.name).toLowerCase()}</b><span>${t.f || s.small ? '' : MEDALS[t.med][0] + ' · '}${String(t.kg).replace('.', ',')} kg · tiro a ${t.d} m · ${ZONES[t.z][0].toLowerCase()}</span><span>${MAPS[t.map]?.name || ''} · ${new Date(t.ts).toLocaleDateString('es-ES')} · ${(t.pts + TROFEOS[t.tro].pts).toLocaleString('es-ES')} puntos</span>` : this.T.length ? '<span>Arrastra para recorrer la pared. Toca un trofeo para verlo de cerca y girarlo.</span>' : `<b>La pared de ${CHARS[this.ch].name} está vacía</b><span>Un tiro a la cabeza da trofeo seguro.</span>`;
+    const n = [4, 3, 2, 1].map(i => [i, this.T.filter(t => t.tro === i).length]).filter(q => q[1]).map(([i, c]) => `${c} ${c === 1 ? TROFEOS[i].name.toLowerCase() : TROFEOS[i].plural}`).join(' · '); $('#salaR').textContent = n; const t = this.T[this.sel], s = t && SPECIES[t.sp]; $('#salaP').hidden = $('#salaN').hidden = !this.T.length;
+    $('#salaI').innerHTML = t ? `<b>${TROFEOS[t.tro].name} de ${(t.f ? s.female : s.name).toLowerCase()}</b><span>${t.f || s.small ? '' : MEDALS[t.med][0] + ' · '}${String(t.kg).replace('.', ',')} kg · tiro a ${t.d} m${WEAPONS[t.w] ? ` con ${WEAPONS[t.w].name}` : ''} · ${ZONES[t.z][0].toLowerCase()}</span><span>${MAPS[t.map]?.name || ''} · ${new Date(t.ts).toLocaleDateString('es-ES')} · ${(t.pts + TROFEOS[t.tro].pts).toLocaleString('es-ES')} puntos</span>` : this.T.length ? '<span>Arrastra para recorrer la pared. Toca un trofeo para verlo de cerca y girarlo.</span>' : `<b>La pared de ${CHARS[this.ch].name} está vacía</b><span>Un tiro a la cabeza da trofeo seguro.</span>`;
   },
   frame(dt, asp) { // null = pintar el juego
-    if (!this.on) return null; if (!$('#sala').classList.contains('show')) { this.close(); return null; } const c = this.cam, z = this.sel >= 0; if (!z) { this.x += (this.vx || 0) * dt; this.vx = damp(this.vx || 0, 0, 4, dt); } this.x = clamp(this.x, 0, Math.max(0, (this.T.length - 1) * PASO)); const h = this.O[this.sel], t = this.T[this.sel], alta = t && !t.f && ['ciervo', 'gamo', 'cabra'].includes(t.sp), [dy, dz] = !t ? [0, 5.1] : t.tro === 3 ? alta ? [.42, 4.3] : [.1, 3.2] : t.tro === 2 ? alta ? [.12, 3.8] : [-.1, 2.6] : [0, 3.9], y = z ? h.position.y + dy : 1.72;
+    if (!this.on) return null; if (!$('#sala').classList.contains('show')) { this.close(); return null; } const c = this.cam, z = this.sel >= 0; if (!z) { this.x += (this.vx || 0) * dt; this.vx = damp(this.vx || 0, 0, 4, dt); } this.x = clamp(this.x, 0, Math.max(0, (this.T.length - 1) * PASO)); const h = this.O[this.sel], t = this.T[this.sel], al = t && alta(t), [dy, dz] = !t ? [0, 5.1] : t.tro >= 3 ? al ? [.42, 4.3] : [.1, 3.2] : t.tro === 2 ? al ? [.12, 3.8] : [-.1, 2.6] : [0, 3.9], y = z ? h.position.y + dy : 1.72;
     if (c.aspect !== asp) { c.aspect = asp; c.updateProjectionMatrix(); } c.position.set(damp(c.position.x, this.x, 9, dt), damp(c.position.y || y, y, 7, dt), damp(c.position.z || 5.1, dz, 7, dt)); c.lookAt(c.position.x, c.position.y - .02, 0); this.luz.position.set(c.position.x - 2.6, 5, 5.5); this.luz.target.position.set(c.position.x, 1.4, 0);
     this.O.forEach((o, i) => { const s = i === this.sel; o.visible = Math.abs(o.position.x - c.position.x) < this.ancho() / 2 + 1.2; o.rotation.y = damp(o.rotation.y, s ? this.ry : 0, 10, dt); o.rotation.x = damp(o.rotation.x, s ? this.rx : 0, 10, dt); o.position.z = damp(o.position.z, s ? .45 : .04, 8, dt); }); return this;
   }
