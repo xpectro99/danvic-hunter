@@ -1,16 +1,24 @@
 import { rnd, clamp } from './util.js';
 import { sintetiza, DISPAROS } from './disparo.js';
 let ac, out, rev, noiseB, vol = .8, amb = [], mapId, birdT = 0, musT, music = false, musB, musI = 0, musN = 0;
+/* iPhone: con el interruptor de silencio el audio web se calla. Se pide sesion de reproduccion y, si el iOS es antiguo, suena un elemento mudo en bucle */
+const IOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1; let mudo;
+const sesion = () => {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch { } if (!IOS()) return;
+  if (!mudo) { const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0)); s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true); mudo = document.createElement('audio'); mudo.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); mudo.loop = true; mudo.setAttribute('playsinline', ''); }
+  if (mudo.paused) mudo.play().catch(() => { });
+};
 export const Audio = {
+  /* Se llama en cada gesto: arranca el audio o lo recupera si el movil lo ha cortado */
   init() {
-    if (ac) { if (ac.state !== 'running') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = vol; const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
+    if (ac && ac.state === 'running') { if (mudo?.paused) sesion(); return; } sesion(); if (ac) { ac.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = vol; const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
     noiseB = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) { const t = i / ac.sampleRate; q[i] = (Math.random() * 2 - 1) * (Math.exp(-t * 2.6) * .5 + (Math.abs(t - .32 - c * .05) < .05 ? .7 : 0) + (Math.abs(t - .78 + c * .07) < .06 ? .35 : 0)); } }
     rev = ac.createConvolver(); rev.buffer = ir; const g = ac.createGain(); g.gain.value = .3; rev.connect(g); g.connect(out);
     DISPAROS.forEach((id, i) => setTimeout(() => this.bala(id), 400 + i * 120)); if (mapId) this.ambient(mapId); if (music) { music = false; this.music(true); }
   },
   volume(v) { vol = v; if (out) out.gain.value = v; },
-  suspend(s) { if (ac) s ? ac.suspend() : ac.resume(); },
+  suspend(s) { if (!ac) return; if (s) mudo?.pause(); (s ? ac.suspend() : ac.resume()).catch(() => { }); },
   node(g, pan = 0, wet = 0, dst = out) { const n = ac.createGain(); n.gain.value = g; let e = n; if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); n.connect(p); e = p; } e.connect(dst); if (wet) { const w = ac.createGain(); w.gain.value = wet; e.connect(w); w.connect(rev); } return n; },
   nz(dst, t, dur, f0, f1, g, type = 'lowpass', q = .7) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noiseB; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(a); a.connect(dst); s.start(t, Math.random()); s.stop(t + dur + .02); },
   tone(dst, t, dur, f0, f1, g, type = 'sine', at = .004) { const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(10, f1), t + dur); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + at); a.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(a); a.connect(dst); o.start(t); o.stop(t + dur + .02); },
