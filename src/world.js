@@ -1,3 +1,4 @@
+import { Solidos } from './solidos.js';
 import * as THREE from 'three';
 import { Builder, M, rng, lerp, clamp, smooth, noise, fbm, mix, rgb, hyp, TAU } from './util.js';
 import { MAPS, QUALITY } from './data.js';
@@ -130,7 +131,7 @@ export class World {
     const m = this.map, L = LAY[id]; this.water = L.water ?? -99; this.fn = L.h; const N = this.q.terr; this.N = N; this.cs = SIZE / N; const H = this.hg = new Float32Array((N + 1) * (N + 1));
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = L.h(-HALF + i * this.cs, -HALF + j * this.cs);
     this.h = (x, z) => { const u = (x + HALF) / this.cs, v = (z + HALF) / this.cs; if (u < 0 || v < 0 || u >= N || v >= N) return L.h(x, z); const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * (N + 1) + i; return a + b < 1 ? H[k] + (H[k + 1] - H[k]) * a + (H[k + N + 1] - H[k]) * b : H[k + N + 2] + (H[k + N + 1] - H[k + N + 2]) * (1 - a) + (H[k + 1] - H[k + N + 2]) * (1 - b); };
-    this.colliders = []; this.decks = []; this.grid = new Map(); this.sky(); this.town(); this.terrain(); if (L.water !== undefined) this.waterMesh(); this.vegetation(); this.grass(); this.particles(); this.birds();
+    this.colliders = []; this.decks = []; this.grid = new Map(); this.sky(); this.town(); this.terrain(); if (L.water !== undefined) this.waterMesh(); this.vegetation(); this.grass(); this.particles(); this.birds(); this.root.updateMatrixWorld(true); this.solidos = new Solidos(this.townMesh, this.veg, atlasTex());
   }
   ground(x, z) { return Math.max(this.h(x, z), this.map.snow && this.h(x, z) < this.water ? this.water : -999); }
   /* Tableros de puentes: altura en (x,z) o null */
@@ -175,11 +176,10 @@ export class World {
     this.add(new THREE.HemisphereLight(m.hemi[0], m.hemi[1], m.hemi[2])); const l = this.sun = new THREE.DirectionalLight(m.sunC, m.sunI); this.add(l); this.add(l.target);
     if (this.q.shadow) { l.castShadow = true; l.shadow.mapSize.set(this.q.shadow, this.q.shadow); const c = l.shadow.camera, r = this.sr = this.q.shadow > 2048 ? 60 : 42; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 260; l.shadow.bias = -.0006; l.shadow.normalBias = .08; }
   }
-  town() { const T = new Town((x, z) => this.fn(x, z), this.map.snow); T.h = this.h; T.water = this.water; BUILD[this.id](T, rng(this.map.seed + 5)); this.decks = T.decks || []; this.townCol = T.col; this.towers = T.towers || []; const m = new THREE.MeshLambertMaterial({ vertexColors: true }), a = new THREE.Mesh(T.b.build(), m); a.castShadow = a.receiveShadow = true; this.add(a); this.dis.push(m); for (const c of T.col) this.collider(c.x, c.z, c.r);
+  town() { const T = new Town((x, z) => this.fn(x, z), this.map.snow); T.h = this.h; T.water = this.water; BUILD[this.id](T, rng(this.map.seed + 5)); this.decks = T.decks || []; this.townCol = T.col; this.towers = T.towers || []; const m = new THREE.MeshLambertMaterial({ vertexColors: true }), a = new THREE.Mesh(T.b.build(), m); a.castShadow = a.receiveShadow = true; this.townMesh = a; this.add(a); this.dis.push(m); for (const c of T.col) this.collider(c.x, c.z, c.r);
     if (T.l.p.length) { const lm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); lm.color.setScalar(this.map.night ? 1 : .16); this.add(new THREE.Mesh(T.l.build(), lm)); this.dis.push(lm); }
     this.sails = []; for (const [x, y, z] of T.mills || []) { const B = new Builder(); for (let i = 0; i < 4; i++) { const r = i * Math.PI / 2, m4 = M(0, 0, 0, 0, 0, r); B.geo(new THREE.BoxGeometry(.14, 7.4, .14), { m: m4.clone().multiply(M(0, 3.9, 0)), color: 0x4d3a28 }); for (let j = 0; j < 9; j++) B.geo(new THREE.BoxGeometry(1.7, .07, .07), { m: m4.clone().multiply(M(.4, 1.6 + j * .7, 0)), color: 0x5b4632 }); B.geo(new THREE.BoxGeometry(1.15, 5.4, .04), { m: m4.clone().multiply(M(.65, 4.5, .06)), color: 0xf1e8d4 }); } const s = new THREE.Mesh(B.build(), m); s.position.set(x, y, z); s.castShadow = true; this.add(s); this.sails.push(s); } }
   collider(x, z, r) { const o = { x, z, r }; this.colliders.push(o); for (let i = Math.floor((x - r - 1) / 8); i <= Math.floor((x + r + 1) / 8); i++) for (let j = Math.floor((z - r - 1) / 8); j <= Math.floor((z + r + 1) / 8); j++) { const k = i * 1000 + j; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(o); } }
-  trunk(x, z, y) { const a = this.grid.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)); if (a) for (const c of a) if (hyp(x - c.x, z - c.z) < c.r && y < this.h(c.x, c.z) + Math.max(1.6, 4 * (c.r < .9 ? 1 : c.r * .3))) return true; return false; }
   collide(p, r) { const a = this.grid.get(Math.floor(p.x / 8) * 1000 + Math.floor(p.z / 8)); let hit = false; if (a) for (const c of a) { const dx = p.x - c.x, dz = p.z - c.z, d = hyp(dx, dz), m = c.r + r; if (d < m) { const k = d > .001 ? m / d : 1; p.x = c.x + (d > .001 ? dx * k : m); p.z = c.z + dz * k; hit = true; } } return hit; }
   vegetation() {
     const m = this.map, R = rng(m.seed), mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlasTex(), alphaTest: .42, side: THREE.DoubleSide }), t = this.uni.t; this.dis.push(mat);
